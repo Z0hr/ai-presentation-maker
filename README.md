@@ -1,14 +1,14 @@
-# Deckwright
+# AI Presentation Maker (Deckwright)
 
 Version 5.0.0
 
-I wanted a way for AI to make presentations that have an actual visual identity and tell a story, while still giving the user control over how they look and work.
+An open source AI presentation design skill for ChatGPT and Claude. Create professional PowerPoint, Google Slides, and HTML presentations with custom visuals, animations, and cinematic transitions.
 
-The skill helps with HTML presentations, Microsoft PowerPoint and Google Slides. You can have it make the design decisions for you or choose the details yourself.
+I wanted AI to be able to make presentations that actually look good, tell a story and still give the user control over the design. You can use the skill to make a presentation from scratch or improve slides you already have. You can also choose most of the visual details yourself or just let the AI decide.
 
 ## How to use it
 
-Download the package you need from [Releases](https://github.com/Z0hr/deckwright-skill/releases). If your AI assistant supports custom skills, import the standalone skill ZIP or use the extracted skill folder. For a workspace that supports plugin uploads, there is also a plugin ZIP. Installation and available authoring tools depend on the platform.
+Download the package you need from [Releases](https://github.com/Z0hr/ai-presentation-maker/releases). If your AI assistant supports custom skills, import the standalone skill ZIP or use the extracted skill folder. For a workspace that supports plugin uploads, there is also a plugin ZIP. Installation and available authoring tools depend on the platform.
 
 To start, ask the assistant to use the presentation design skill. Tell it what you want to make and attach any relevant material.
 
@@ -22,7 +22,7 @@ To start, ask the assistant to use the presentation design skill. Tell it what y
 
 If you already gave it the information it needs, it should not ask you the same questions again. For a simple revision it should only work on the requested changes.
 
-## How to get a better result
+## How to make better presentations with AI
 
 Context makes a big difference. Tell it what the presentation is about, who is going to see it, how much time you have and what you want them to take away.
 
@@ -38,13 +38,13 @@ An example prompt:
 
 ## Which format should I use?
 
-HTML gives you the most flexibility for custom motion. PowerPoint is useful when you need editable slides and supported native animations. Google Slides is useful when other people need to collaborate on the deck.
+HTML gives you the most flexibility for custom motion. PowerPoint (PPTX) is useful when you need editable slides and supported native animations. Google Slides is useful when other people need to collaborate on the deck.
 
 Some effects are not available in every format. The skill should tell you when something requires a different implementation or cannot be verified.
 
 ## Tools and development
 
-The visual studio generates an offline design board. The motion studies can be opened in a browser. To generate the board, run:
+The visual studio generates an offline design board to help you choose the look of your slides. The motion studies can be opened in a browser. To generate the board, run:
 
 ```sh
 python plugins/presentation-design/skills/presentation-design/scripts/design_studio.py board.html
