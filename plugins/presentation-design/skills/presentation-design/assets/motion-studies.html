@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presentation motion studies</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0 auto;padding:24px;max-width:1080px;background:#0b111d;color:#e9eff8;font:16px/1.5 system-ui}
+  h1{margin:0 0 12px;font-size:clamp(22px,4vw,36px)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+  button,select{color:inherit;background:#1a2a3c;border:1px solid #657892;border-radius:6px;font:inherit;padding:6px 10px}
+  :focus-visible{outline:3px solid #78dddf;outline-offset:2px}
+  button:disabled{opacity:.45}
+  .stage{position:relative;width:100%;aspect-ratio:16/9;background:#111e31;overflow:hidden}
+  .stage svg{display:block;width:100%;height:100%}
+  .frame{position:absolute;inset:3%;border:1px solid #95ced985;pointer-events:none}
+  #status{margin:8px 0;color:#cee0f2} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Presentation motion studies</h1>
+<label for="study">Sequence</label>
+<select id="study"><option value="motif">Motif into chapter guide</option><option value="world">Overview into detail and wider context</option></select>
+<div class="controls">
+  <button id="previous" type="button">Previous</button>
+  <button id="next" type="button">Next</button>
+  <button id="replay" type="button">Replay move</button>
+  <button id="motion" type="button" aria-pressed="true">Motion on</button>
+  <label for="jump">View</label><select id="jump"></select>
+</div>
+<div class="stage">
+<svg id="motif" viewBox="0 0 960 540" role="img" aria-label="A diamond motif expands into a chapter scaffold">
+  <rect width="960" height="540" fill="#122138"/>
+  <g id="plane"><path d="M0 -200L350 0 0 200 -350 0Z" fill="#234f67"/><path d="M-350 0H350M0 -200V200" stroke="#78c9ce" opacity=".42"/></g>
+  <g id="emblem"><path d="M0 -34L51 0 0 34 -51 0Z" fill="#95e2dc"/><path d="M-19 2L-5 14 21 -13" stroke="#14354a" stroke-width="5" fill="none"/></g>
+  <path id="divider" d="M332 -30Q402 270 332 570" stroke="#8cd9dd" stroke-width="2" fill="none"/>
+  <g id="headline" fill="#f2f7ff"><text x="432" y="245" font-size="45" font-weight="700">A connected deck</text>
+    <text x="432" y="285" font-size="20">The opening motif becomes part of the layout.</text></g>
+  <g id="chapter" fill="#edf7fa"><text x="99" y="233" font-size="18" fill="#9fe4dd">CHAPTER 01</text>
+    <text x="99" y="276" font-size="23">01  The context</text><text x="99" y="317" font-size="18" opacity=".7">02  The evidence</text>
+    <text x="433" y="259" font-size="43" font-weight="700">The context</text>
+    <text x="433" y="296" font-size="19">The divider keeps our place as the story moves.</text></g>
+</svg>
+<svg id="world" viewBox="0 0 960 540" role="img" aria-label="The camera enters a panel, then pulls back into the exhibit" hidden>
+  <rect width="960" height="540" fill="#121d2d"/>
+  <g id="camera">
+    <rect x="-420" y="-220" width="2000" height="1000" fill="#223345"/>
+    <rect width="960" height="540" rx="9" fill="#122138" stroke="#86c7ca" stroke-width="3"/>
+    <text x="55" y="102" fill="#f3f7fc" font-size="41" font-weight="700">The exhibit overview</text>
+    <text x="55" y="149" fill="#c4dce8" font-size="20">One panel holds the next scene.</text>
+    <g fill="#213951"><rect x="56" y="216" width="393" height="245" rx="6"/><path d="M84 415L171 305 236 373 319 266 419 415Z" fill="#316276"/></g>
+    <g transform="translate(475 200)">
+      <rect width="432" height="243" fill="#243e52" stroke="#9fe3da" stroke-width="1.5"/>
+      <path d="M27 203L87 148 145 180 200 106 263 151 335 60 408 103V221H27Z" fill="#327488" opacity=".65"/>
+      <path d="M42 198Q145 131 193 152T370 82" fill="none" stroke="#a4e7dd" stroke-width="3"/>
+      <text x="27" y="49" fill="#f1f9fa" font-size="24" font-weight="700">A closer view</text>
+      <text x="27" y="74" fill="#cee9e7" font-size="13">The same artwork and frame at a larger scale.</text>
+    </g>
+    <g transform="translate(1005 150)" fill="#f3f7fc">
+      <rect width="405" height="240" rx="6" fill="#2f485a" stroke="#91c9cd"/>
+      <text x="30" y="78" font-size="32" font-weight="700">The wider exhibit</text>
+      <text x="30" y="130" font-size="21">The detail stays in its frame</text>
+      <text x="30" y="163" font-size="21">as the camera pulls back.</text>
+    </g>
+  </g>
+</svg>
+<div class="frame" aria-hidden="true"></div>
+</div>
+<p id="status" aria-live="polite"></p>
+<script>
+const nodes = Object.fromEntries([...document.querySelectorAll('[id]')].map(el => [el.id, el]));
+const descriptions = {
+  motif: ['Emblem', 'Title composition', 'Chapter scaffold'],
+  world: ['Exhibit overview', 'Shared panel detail', 'Wider context'],
+};
+// Motif fields are the plane and emblem poses, then divider, title and chapter opacity.
+const poses = {
+  motif: [
+    {plane: [480,270,.22], emblem: [480,270,1], divider: 0, headline: 0, chapter: 0},
+    {plane: [196,270,1.45], emblem: [171,270,1.22], divider: 0, headline: 1, chapter: 0},
+    {plane: [112,270,1.35], emblem: [115,117,.55], divider: 1, headline: 0, chapter: 1},
+  ],
+  // World fields are camera center x, center y and zoom.
+  world: [[480,270,1], [691,321.5,960/432], [728,270,.65]],
+};
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+let enabled = !media.matches;
+let manual = false;
+let mode = 'motif';
+let index = 0;
+let frame = 0;
+let transition = null;
+
+const mix = (a,b,t) => a + (b-a)*t;
+const clamp = t => Math.max(0, Math.min(1,t));
+const ease = t => t*t*(3-2*t);
+
+function draw(a,b,t) {
+  const u = ease(t);
+  if (mode === 'world') {
+    const x = mix(a[0],b[0],u);
+    const y = mix(a[1],b[1],u);
+    const zoom = Math.exp(mix(Math.log(a[2]),Math.log(b[2]),u));
+    nodes.camera.setAttribute('transform', `translate(480 270) scale(${zoom}) translate(${-x} ${-y})`);
+    return;
+  }
+  for (const id of ['plane','emblem']) {
+    const [x,y,scale] = a[id].map((value,i) => mix(value,b[id][i],u));
+    nodes[id].setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+  }
+  for (const id of ['divider','headline','chapter']) {
+    const entering = b[id] > a[id];
+    const phase = entering ? clamp((t-.5)/.5) : clamp(t/.45);
+    nodes[id].setAttribute('opacity', mix(a[id],b[id],ease(phase)));
+  }
+}
+
+function sync() {
+  nodes.previous.disabled = index === 0;
+  nodes.next.disabled = index === 2;
+  nodes.replay.disabled = !enabled || !transition;
+  nodes.motion.textContent = enabled ? 'Motion on' : 'Motion off';
+  nodes.motion.setAttribute('aria-pressed', String(enabled));
+  nodes.jump.value = String(index);
+  nodes.status.textContent = `${index+1} / 3 · ${descriptions[mode][index]}`;
+}
+
+function settle() {
+  cancelAnimationFrame(frame);
+  const pose = poses[mode][index];
+  draw(pose,pose,1);
+}
+
+function move(to, animate=true) {
+  if (to < 0 || to > 2 || to === index) return;
+  settle();
+  const from = index;
+  index = to;
+  transition = Math.abs(to-from) === 1 && animate ? {from,to} : null;
+  if (enabled && transition) play();
+  else settle();
+  sync();
+}
+
+function play() {
+  cancelAnimationFrame(frame);
+  const {from,to} = transition;
+  const a = poses[mode][from], b = poses[mode][to];
+  const started = performance.now();
+  const duration = mode === 'world' ? 1080 : 780;
+  draw(a,b,0);
+  function step(now) {
+    const progress = clamp((now-started)/duration);
+    draw(a,b,progress);
+    if (progress < 1) frame = requestAnimationFrame(step);
+    else settle();
+  }
+  frame = requestAnimationFrame(step);
+}
+
+function selectMode(value) {
+  cancelAnimationFrame(frame);
+  mode = value;
+  index = 0;
+  transition = null;
+  nodes.motif.toggleAttribute('hidden', mode !== 'motif');
+  nodes.world.toggleAttribute('hidden', mode !== 'world');
+  nodes.jump.replaceChildren(...descriptions[mode].map((label,i) => new Option(label,i)));
+  settle();
+  sync();
+}
+
+nodes.study.addEventListener('change', () => selectMode(nodes.study.value));
+nodes.next.addEventListener('click', () => move(index+1));
+nodes.previous.addEventListener('click', () => move(index-1));
+nodes.jump.addEventListener('change', () => move(Number(nodes.jump.value),false));
+nodes.replay.addEventListener('click', play);
+nodes.motion.addEventListener('click', () => {
+  manual = true;
+  enabled = !enabled;
+  settle();
+  sync();
+});
+media.addEventListener('change', () => {
+  if (manual) return;
+  enabled = !media.matches;
+  settle();
+  sync();
+});
+document.addEventListener('keydown', event => {
+  if (event.target.closest('select,button,input,textarea') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowRight') move(index+1);
+  if (event.key === 'ArrowLeft') move(index-1);
+});
+selectMode(mode);
+</script>
+</body>
+</html>
